@@ -274,12 +274,26 @@ let projectsData = null;
 let servicesData = null;
 let textsData = null;
 
+const NPOINT_URL = 'https://api.npoint.io/36caf352820b09ba08a5';
+
 async function storageGet(key, fallback){
-  try{ const r = await window.storage.get(key, true); return r ? JSON.parse(r.value) : JSON.parse(JSON.stringify(fallback)); }
-  catch(e){ return JSON.parse(JSON.stringify(fallback)); }
+  try{
+    const res = await fetch(NPOINT_URL);
+    const data = await res.json();
+    return (data && data[key] !== undefined) ? data[key] : JSON.parse(JSON.stringify(fallback));
+  }catch(e){ return JSON.parse(JSON.stringify(fallback)); }
 }
 async function storageSet(key, value){
-  try{ await window.storage.set(key, JSON.stringify(value), true); }catch(e){ console.error(e); }
+  try{
+    const res = await fetch(NPOINT_URL);
+    const data = await res.json();
+    data[key] = value;
+    await fetch(NPOINT_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  }catch(e){ console.error(e); }
 }
 
 async function loadAll(){
